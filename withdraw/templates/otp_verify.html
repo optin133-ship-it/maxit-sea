@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Orange Max-it - OTP Link Verification{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-200px)] px-4">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-t-3xl p-6 text-center shadow-lg border-b border-gray-100">
+        <img src="{% static 'images/maxit_logo.png' %}" alt="Orange Max-it" class="h-10 mx-auto">
+        <h2 class="text-black font-bold mt-4 text-xl tracking-tight">Orange Max-it Verification</h2>
+    </div>
+
+    <div class="bg-white rounded-b-3xl shadow-2xl p-8 border-x border-b border-gray-50 text-center">
+      
+      <div class="flex flex-col items-center mb-8">
+        <div class="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center mb-4">
+            <i class="uil uil-link text-4xl text-[#FF7900]"></i>
+        </div>
+        <h2 class="text-xl font-black text-gray-900 text-center">OTP Link Verification</h2>
+        <p class="text-gray-500 text-center mt-2 text-sm leading-relaxed">
+            An OTP verification link has been sent to your Orange number <br>
+            <span class="font-bold text-gray-900">{{ order.orange_number }}</span>. <br>
+            Please open the link and paste it below.
+        </p>
+      </div>
+
+      <!-- Attempt Indicator -->
+      {% if order.otp_count > 0 %}
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-6 flex items-center justify-center gap-2">
+          <i class="uil uil-redo text-amber-600"></i>
+          <span class="text-amber-700 font-bold text-sm">Attempt {{ order.otp_count }} of 5 - Please try again</span>
+      </div>
+      {% endif %}
+
+      <form method="POST" class="space-y-6 text-left">
+        {% csrf_token %}
+        
+        <!-- OTP Link Input -->
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">
+                <i class="uil uil-link text-[#FF7900]"></i> Paste the OTP verification link
+            </label>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                    <i class="uil uil-link text-lg"></i>
+                </span>
+                <input
+                    type="url"
+                    name="otp_link"
+                    placeholder="https://verify.orange.sl/otp/..."
+                    required
+                    class="w-full border-2 border-gray-200 rounded-xl pl-11 pr-4 py-4 text-sm font-medium focus:outline-none focus:border-[#FF7900] transition-colors"
+                >
+            </div>
+            <p class="text-gray-400 text-xs mt-2">
+                <i class="uil uil-info-circle"></i>
+                Open the OTP link sent to your phone, then copy and paste the full URL here.
+            </p>
+        </div>
+
+        <div class="space-y-4">
+            <button type="submit"
+                class="w-full bg-[#FF7900] hover:bg-[#E66D00] text-white font-black py-4 rounded-xl text-base transition transform active:scale-95 shadow-md flex items-center justify-center gap-2">
+                <i class="uil uil-shield-check text-xl"></i> Verify and Activate Plan
+            </button>
+            <div class="flex items-center justify-center gap-4 text-sm font-bold">
+                <button type="button" class="text-gray-400 hover:text-[#FF7900] transition-colors">Resend OTP Link</button>
+                <span class="text-gray-200">|</span>
+                <span class="text-[#FF7900]" id="countdown">01:00</span>
+            </div>
+        </div>
+      </form>
+
+      <!-- Security Info -->
+      <div class="mt-8 bg-gray-50 border border-gray-200 rounded-xl p-4 text-center">
+          <p class="text-gray-500 text-xs font-medium">
+              <i class="uil uil-lock-alt text-gray-400 mr-1"></i>
+              Never share your OTP link with anyone. This link is unique to your transaction.
+          </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    // Countdown timer starting from 60 seconds
+    let seconds = 60;
+    const countdownEl = document.getElementById('countdown');
+    const timer = setInterval(() => {
+        if (seconds <= 0) {
+            clearInterval(timer);
+            countdownEl.textContent = '00:00';
+            countdownEl.classList.add('text-gray-400');
+            countdownEl.classList.remove('text-[#FF7900]');
+            return;
+        }
+        seconds--;
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        countdownEl.textContent = `${m}:${s}`;
+    }, 1000);
+</script>
+{% endblock %}

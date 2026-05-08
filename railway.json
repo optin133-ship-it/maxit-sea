@@ -1,0 +1,10 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS"
+  },
+  "deploy": {
+    "startCommand": "python -m gunicorn moov_money_project.wsgi",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}
